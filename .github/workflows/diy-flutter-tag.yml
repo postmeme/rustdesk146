@@ -8,5 +8,5 @@ jobs:
     uses: ./.github/workflows/diy-flutter-build.yml
     
     with:
-      upload-artifact: true
+      upload-artifact: "true"
       upload-tag: "1.4.6"
