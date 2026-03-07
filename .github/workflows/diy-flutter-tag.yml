@@ -1,61 +1,12 @@
-name: RustDesk Windows Build (Minimal)
+name: Diy Flutter Tag Build
 
 on:
   workflow_dispatch:
 
-env:
-  RUST_VERSION: "1.75"
-  FLUTTER_VERSION: "3.24.5"
-
 jobs:
-
-  build:
-    runs-on: windows-2022
-
-    steps:
-
-      - name: Checkout RustDesk 1.4.6
-        uses: actions/checkout@v4
-        with:
-          repository: rustdesk/rustdesk
-          ref: 1.4.6
-          submodules: recursive
-
-      - name: Install Rust
-        uses: dtolnay/rust-toolchain@v1
-        with:
-          toolchain: ${{ env.RUST_VERSION }}
-          components: rustfmt
-
-      - name: Install Flutter
-        uses: subosito/flutter-action@v2
-        with:
-          flutter-version: ${{ env.FLUTTER_VERSION }}
-          channel: stable
-
-      - name: Install LLVM
-        uses: KyleMayes/install-llvm-action@v1
-        with:
-          version: "15.0.6"
-
-      - name: Install vcpkg
-        uses: lukka/run-vcpkg@v11
-        with:
-          vcpkgGitCommitId: 120deac3062162151622ca4860575a33844ba10b
-
-      - name: Install dependencies
-        shell: bash
-        run: |
-          $VCPKG_ROOT/vcpkg install ffmpeg:x64-windows-static
-
-      - name: Build RustDesk
-        run: |
-          python3 build.py --portable --hwcodec --flutter --vram
-
-      - name: Upload artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: rustdesk-windows
-          path: |
-            target/release/*.exe
-            flutter/build/windows/x64/runner/Release/
+  run-flutter-tag-build:
+    uses: ./.github/workflows/diy-flutter-build.yml
+    secrets: inherit
+    with:
+      upload-artifact: true
+      upload-tag: "1.4.6"
